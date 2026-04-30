@@ -11,4 +11,3 @@ def get_name_and_tag():
 
 
 get_name_and_tag()
-

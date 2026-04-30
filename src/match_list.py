@@ -12,7 +12,7 @@ def get_match_list(count=None, nametag=None):
     print(get_name_and_tag(puuid=puuid, api_key=api_key))
     return f'{response_fin}'
 
-count = input('How many matches? ')
-nametag = input('Please enter your Riot ID :3 (GameName#TagLine): ')
-get_match_list(count = count, nametag = nametag)
+#count = input('How many matches? ')
+nametag = input('Please enter your Riot ID (GameName#TagLine): ')
+get_match_list(count = 20, nametag = nametag)
 
