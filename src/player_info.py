@@ -6,7 +6,10 @@ def get_puuid(gameName = None, tagLine = None, api_key = None):
     link = f'https://europe.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}?api_key={api_key}'
 
     response = requests.get(link)
-    return response.json()['puuid']
+    data = response.json()
+    if 'puuid' not in data:
+        raise ValueError(f"Failed to get puuid for {gameName}#{tagLine}: {data}")
+    return data['puuid']
 
 # GameName i TagLine po PUUID
 
