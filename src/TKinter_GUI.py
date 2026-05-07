@@ -3,13 +3,15 @@ import customtkinter
 def button_callback():
     print("button clicked")
 
+#main app window
 app = customtkinter.CTk()
 app.minsize(600, 400)
 app.resizable(width=True, height=True)
+app.grid_columnconfigure(5, weight=1)
+app.grid_rowconfigure(5, weight=1)
 
-frame = customtkinter.CTkFrame(master=app, width=200, height=200, fg_color="#43FF75")
-
-button = customtkinter.CTkButton(app, text="my button", command=button_callback)
-button.pack(padx=20, pady=20)
+#navigation bar frame
+frame_1 = customtkinter.CTkFrame(master=app, height=52)
+frame_1.grid(row=0, pady=(0, 10), columnspan=5, sticky="ew")
 
 app.mainloop()
