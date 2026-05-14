@@ -5,14 +5,48 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import classification_report
 import joblib
 
-def train_playstyle_model(features_df, labels):
-    """Train a random forest classifier for playstyles"""
+ECONOMY_FEATURES = [
+    'minion_kills',
+    'minion_kills_per_minute',
+    'time_spent_holding_gold',
+    'spending_gold'
+]
+
+MAP_PRESENCE_FEATURES = [
+    'assists_killed_drakes',
+    'assists_killed_baron_nashor',
+    'assists_killed_void_herald',
+    'assists_killed_void_grubs',
+    'assists_destroyed_towers',
+    'wards',
+    'wards_enemy_jungle'
+]
+
+AGGRESSIVENESS_FEATURES = [
+    'kills',
+    'assists',
+    'damage_taken_relative',
+    'damage_dealt_relative'
+]
+
+def train_economy_efficiency_model(features_df, labels):
+    return _train_category_model(features_df, labels, ECONOMY_FEATURES, 'economy_efficiency')
+
+def train_map_presence_model(features_df, labels):
+    return _train_category_model(features_df, labels, MAP_PRESENCE_FEATURES, 'map_presence')
+
+def train_aggressiveness_model(features_df, labels):
+    return _train_category_model(features_df, labels, AGGRESSIVENESS_FEATURES, 'aggressiveness')
+
+def _train_category_model(features_df, labels, feature_cols, category_name):
     
-    # Exclude match_id if present (it's metadata, not a feature)
-    feature_cols = [col for col in features_df.columns if col != 'match_id']
-    features_to_train = features_df[feature_cols]
+    available_features = [col for col in feature_cols if col in features_df.columns]
+    if not available_features:
+        print(f"No features available for {category_name}")
+        return None, None
     
-    # Split data
+    features_to_train = features_df[available_features]
+    
     if len(labels) < 5:
         X_train = features_to_train
         y_train = labels
@@ -36,43 +70,61 @@ def train_playstyle_model(features_df, labels):
     # Evaluate if test data
     if not X_test.empty:
         y_pred = model.predict(X_test_scaled)
+        print(f"Classification report for {category_name}:")
         print(classification_report(y_test, y_pred))
     else:
-        print("Not enough data for evaluation.")
+        print(f"Not enough data for evaluation of {category_name}.")
     
     # Save model and scaler
-    joblib.dump(model, 'models/playstyle_model.pkl')
-    joblib.dump(scaler, 'models/feature_scaler.pkl')
+    joblib.dump(model, f'models/{category_name}_model.pkl')
+    joblib.dump(scaler, f'models/{category_name}_scaler.pkl')
     
     return model, scaler
 
-def predict_playstyle(new_data, model, scaler, confidence_threshold=0.3):
-    """Predict playstyle for new match data with all classifications above threshold"""
-    # Extract match_id before scaling
+def predict_playstyle(new_data, economy_model, economy_scaler, map_model, map_scaler, agg_model, agg_scaler, confidence_threshold=0.3):
+    
+    # Extract match_id
     match_ids = new_data['match_id'].values if 'match_id' in new_data.columns else range(len(new_data))
     
-    # Scale features (exclude match_id)
-    feature_cols = [col for col in new_data.columns if col != 'match_id']
-    scaled_data = scaler.transform(new_data[feature_cols])
-    predictions = model.predict(scaled_data)
-    probabilities = model.predict_proba(scaled_data)
-    
-    # Get all classes
-    classes = model.classes_
-    
-    # Create results with all classifications above threshold
     results = []
-    for idx, (match_id, pred) in enumerate(zip(match_ids, predictions)):
-        for class_idx, class_name in enumerate(classes):
-            confidence = probabilities[idx, class_idx]
-            if confidence >= confidence_threshold:
-                results.append({
-                    'match_id': match_id,
-                    'playstyle': class_name,
-                    'confidence': confidence
-                })
+    
+    # Predict for each category
+    categories = [
+        ('economy_efficiency', economy_model, economy_scaler, ECONOMY_FEATURES),
+        ('map_presence', map_model, map_scaler, MAP_PRESENCE_FEATURES),
+        ('aggressiveness', agg_model, agg_scaler, AGGRESSIVENESS_FEATURES)
+    ]
+    
+    for category_name, model, scaler, features in categories:
+        if model is None or scaler is None:
+            continue
+            
+        # Filter available features
+        available_features = [col for col in features if col in new_data.columns]
+        if not available_features:
+            continue
+            
+        # Scale and predict
+        scaled_data = scaler.transform(new_data[available_features])
+        predictions = model.predict(scaled_data)
+        probabilities = model.predict_proba(scaled_data)
+        
+        # Get all classes
+        classes = model.classes_
+        
+        # Create results for this category
+        for idx, (match_id, pred) in enumerate(zip(match_ids, predictions)):
+            for class_idx, class_name in enumerate(classes):
+                confidence = probabilities[idx, class_idx]
+                if confidence >= confidence_threshold:
+                    results.append({
+                        'match_id': match_id,
+                        'category': category_name,
+                        'playstyle': class_name,
+                        'confidence': confidence
+                    })
     
     results_df = pd.DataFrame(results)
     
-    # Sort by match_id, then confidence (highest first)
-    return results_df.sort_values(['match_id', 'confidence'], ascending=[True, False]).reset_index(drop=True)
+    # Sort by match_id, category, then confidence (highest first)
+    return results_df.sort_values(['match_id', 'category', 'confidence'], ascending=[True, True, False]).reset_index(drop=True)

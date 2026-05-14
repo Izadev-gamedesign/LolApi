@@ -3,9 +3,13 @@ from feature_engineering import create_features
 from playstyle_classifier import predict_playstyle
 import joblib
 
-# Load trained model and scaler
-model = joblib.load('models/playstyle_model.pkl')
-scaler = joblib.load('models/feature_scaler.pkl')
+# Load trained models and scalers
+economy_model = joblib.load('models/economy_efficiency_model.pkl')
+economy_scaler = joblib.load('models/economy_efficiency_scaler.pkl')
+map_model = joblib.load('models/map_presence_model.pkl')
+map_scaler = joblib.load('models/map_presence_scaler.pkl')
+agg_model = joblib.load('models/aggressiveness_model.pkl')
+agg_scaler = joblib.load('models/aggressiveness_scaler.pkl')
 
 # Input player name
 player = input('Enter player Riot ID (GameName#TagLine): ')
@@ -16,7 +20,7 @@ features = create_features(raw_data)
 
 # Classify
 var_confidence_threshold = 0.5
-results = predict_playstyle(features, model, scaler, confidence_threshold=var_confidence_threshold)
-print(f"\n{player}'s Playstyle Classifications (by match):")
+results = predict_playstyle(features, economy_model, economy_scaler, map_model, map_scaler, agg_model, agg_scaler, confidence_threshold=var_confidence_threshold)
+print(f"\n{player}'s Playstyle Classifications (by match and category):")
 print(f"(Showing all playstyles with confidence >= {var_confidence_threshold*100:.0f}%)\n")
 print(results.to_string(index=False))

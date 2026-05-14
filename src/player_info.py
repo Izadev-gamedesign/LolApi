@@ -30,8 +30,9 @@ def get_profile(puuid= None, api_key= api_key):
   response = requests.get(link)
   return response.json()
 
-prof_list = get_profile()
 
-icon_id = prof_list['profileIconId']
-profile_level = prof_list['summonerLevel']
-profile_img = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png')
+# prof_list = get_profile()
+# 
+# icon_id = prof_list['profileIconId']
+# profile_level = prof_list['summonerLevel']
+# profile_img = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png')
