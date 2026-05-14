@@ -1,9 +1,10 @@
 import requests
 import os
-api_key = os.environ.get('RIOT_API_KEY')
+from init import api_key
+
 # PUUID po GameName i TagLine (Name#TagLine)
 
-def get_puuid(gameName = None, tagLine = None, api_key = api_key):
+def get_puuid(gameName = None, tagLine = None, api_key = None):
     link = f'https://europe.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}?api_key={api_key}'
 
     response = requests.get(link)
@@ -14,7 +15,7 @@ def get_puuid(gameName = None, tagLine = None, api_key = api_key):
 
 # GameName i TagLine po PUUID
 
-def get_name_and_tag(puuid = None, api_key = api_key):
+def get_name_and_tag(puuid = None, api_key = None):
     link = f'https://europe.api.riotgames.com/riot/account/v1/accounts/by-puuid/{puuid}?api_key={api_key}'
 
     response = requests.get(link)
@@ -25,14 +26,13 @@ def get_name_and_tag(puuid = None, api_key = api_key):
     return f'{gameName}#{tagLine}'
 
 #żeby dostać puuid użyj get_puuid()
-def get_profile(puuid= None, api_key= api_key):
+def get_profile(puuid= None, api_key= None):
   link = f'https://eun1.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/{puuid}?api_key={api_key}'
   response = requests.get(link)
   return response.json()
 
-
-prof_list = get_profile()
-print(prof_list)
+#prof_list = get_profile(puuid='9Gn9_wTep-mYM6EvfGcJMq4OHmmvaddWttbpdpubfRHXJZH7mL-gX-yusgtw3IIsZacDCMwqYjCkQg', api_key=RIOT_API_KEY)
+#print(prof_list)
 # 
 # icon_id = prof_list['profileIconId']
 # profile_level = prof_list['summonerLevel']
