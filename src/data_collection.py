@@ -6,7 +6,6 @@ import requests
 from init import api_key
 
 def fetch_match_details(match_id):
-    """Fetch detailed match data from Riot API"""
     url = f"https://europe.api.riotgames.com/lol/match/v5/matches/{match_id}?api_key={api_key}"
     response = requests.get(url)
     return response.json()

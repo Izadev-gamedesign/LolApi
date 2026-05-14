@@ -14,7 +14,7 @@ import pandas as pd
 import os
 
 def main():
-    players = ['Mave#0108']  # Use example data for testing
+    players = ['Mave#0108'] 
     all_features = []
     
     for player in players:

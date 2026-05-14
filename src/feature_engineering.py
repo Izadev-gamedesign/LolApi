@@ -3,11 +3,7 @@ import pandas as pd
 import numpy as np
 
 def get_game_stage(game_duration_seconds):
-    """Classify game stage based on duration
-    Early: 0-15 min
-    Mid: 15-25 min  
-    Late: 25+ min
-    """
+
     duration_mins = game_duration_seconds / 60
     if duration_mins < 15:
         return 'early'
@@ -32,7 +28,7 @@ def create_features(df):
     features['assists'] = df['assists']
     features['kda'] = (df['kills'] + df['assists']) / (df['deaths'] + 1)  # Avoid division by zero
     
-    # Damage metrics (normalized by game stage)
+    # Damage metrics
     game_mins = df['gameDuration'] / 60
     features['damage_per_minute'] = df['totalDamageDealtToChampions'] / game_mins
     
@@ -46,7 +42,7 @@ def create_features(df):
     features['damage_dealt_relative'] = df['totalDamageDealtToChampions'] / df.groupby('match_id')['totalDamageDealtToChampions'].transform('mean')
     features['damage_taken_relative'] = df['totalDamageTaken'] / df.groupby('match_id')['totalDamageTaken'].transform('mean')
     
-    # Farming metrics (Economy efficiency)
+    # Farming metrics
     features['minion_kills'] = df['totalMinionsKilled']
     features['minion_kills_per_minute'] = df['totalMinionsKilled'] / game_mins
     
@@ -54,7 +50,7 @@ def create_features(df):
     stage_cs_baseline = df['gameDuration'].apply(lambda x:
         5 if get_game_stage(x) == 'early' else
         7 if get_game_stage(x) == 'mid' else
-        6)  # Late game lower baseline since full build players farm less
+        6) 
     features['cs_efficiency'] = features['minion_kills_per_minute'] / stage_cs_baseline
     
     # Gold metrics
