@@ -31,8 +31,8 @@ def get_profile(puuid= None, api_key= api_key):
   return response.json()
 
 
-prof_list = get_profile()
-print(prof_list)
+#prof_list = get_profile()
+# print(prof_list)
 # 
 # icon_id = prof_list['profileIconId']
 # profile_level = prof_list['summonerLevel']
