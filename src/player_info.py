@@ -22,8 +22,8 @@ def get_name_and_tag(puuid = None, api_key = None):
 
     gameName = response.json()['gameName']
     tagLine = response.json()['tagLine']
-
-    return f'{gameName}#{tagLine}'
+    name = f'{gameName}#{tagLine}'
+    return name
 
 #żeby dostać puuid użyj get_puuid()
 def get_profile(puuid= None, api_key= None):
@@ -31,9 +31,10 @@ def get_profile(puuid= None, api_key= None):
   response = requests.get(link)
   return response.json()
 
-#prof_list = get_profile(puuid='9Gn9_wTep-mYM6EvfGcJMq4OHmmvaddWttbpdpubfRHXJZH7mL-gX-yusgtw3IIsZacDCMwqYjCkQg', api_key=RIOT_API_KEY)
+#prof_list = get_profile(puuid='9Gn9_wTep-mYM6EvfGcJMq4OHmmvaddWttbpdpubfRHXJZH7mL-gX-yusgtw3IIsZacDCMwqYjCkQg', api_key=api_key)
 #print(prof_list)
-# 
+#name = get_name_and_tag(puuid='9Gn9_wTep-mYM6EvfGcJMq4OHmmvaddWttbpdpubfRHXJZH7mL-gX-yusgtw3IIsZacDCMwqYjCkQg', api_key=api_key)
+#print(name)
 # icon_id = prof_list['profileIconId']
 # profile_level = prof_list['summonerLevel']
 # profile_img = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png')
