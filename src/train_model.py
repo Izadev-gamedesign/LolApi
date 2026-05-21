@@ -11,7 +11,7 @@ from playstyle_classifier import (
     train_aggressiveness_model
 )
 import pandas as pd
-import os
+import time
 
 def main():
     players = ['Mave#0108','Anrteus#rdctd','Mandorix#2711','szolim#meow','16 γραμμες#11111'] 
@@ -30,7 +30,10 @@ def main():
             print(f"Features shape: {features.shape}")
         except Exception as e:
             print(f"Error processing {player}: {e}")
-    
+
+        # Stupid rate limiter for training data
+        time.sleep(120)
+
     if not all_features:
         print("No features collected. Cannot train model.")
         return
