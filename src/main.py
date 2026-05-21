@@ -1,3 +1,5 @@
+
+#THIS IS REDUNDANT I THINK BUT I LIKE TO TEST API HERE SO IDK
 def get_name_and_tag():
     riot_id_input = input('Please enter your Riot ID :3 (GameName#TagLine): ')
 
