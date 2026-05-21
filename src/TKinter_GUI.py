@@ -7,6 +7,9 @@ from PIL import Image
 import io
 from init import api_key
 
+def player_name_input_button_event():
+    global player_name
+    player_name = profile_name_input.get()
 
 #main app window
 app = customtkinter.CTk() #app initialization
@@ -18,25 +21,32 @@ app.grid_rowconfigure([0,5], weight=0) #gui rows
 #player profile info loading
 #puuid jest example, TODO: integracja puuid z profile search
 
-profile_name_input_frame = customtkinter.CTkFrame(master = app, height = 52)
-profile_name_input_frame.grid(row = 1, column = 0, sticky="ew")
+#profile name input frame
+profile_name_input_frame = customtkinter.CTkFrame(master = app, height = 52) #dimensions
+profile_name_input_frame.grid(row = 1, column = 0, sticky="ew") #alignment in app
 
+#player profile name input
 profile_name_input = customtkinter.CTkEntry(profile_name_input_frame, width = 128, height = 32, placeholder_text="ex. JohnLeague#1234")
 profile_name_input.pack(padx = 16)
-profile_name_input_button = customtkinter.CTkButton(profile_name_input_frame, width = 32, text= "find")
+
+#profile input find button
+profile_name_input_button = customtkinter.CTkButton(profile_name_input_frame, width = 32, text= "find", command=player_name_input_button_event)
 profile_name_input_button.pack(padx = 16)
 
+
+#fetching player info
 prof_list = get_profile(puuid = temp_puuid, api_key = api_key) #fetches player data by id with api key, uuid will be customizable later   
 icon_id = prof_list['profileIconId'] #gets profile icon id from array
 profile_level = prof_list['summonerLevel'] #gets summoner level from array
 
-#TODO
+#fetching player name from uuid
 profile_name = get_name_and_tag(puuid = prof_list["puuid"], api_key= api_key) #gets profile name and tag from id
 
+#pull profile image
 response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
 profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
 
-
+#player profile image frame
 profile_img_frame = customtkinter.CTkImage(profile_img, size=[48,48]) #loads profile image into a frame with 40x40 dimensions
 
 #player profile frame
