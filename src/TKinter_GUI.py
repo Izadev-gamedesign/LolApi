@@ -1,15 +1,47 @@
 temp_puuid = "9Gn9_wTep-mYM6EvfGcJMq4OHmmvaddWttbpdpubfRHXJZH7mL-gX-yusgtw3IIsZacDCMwqYjCkQg"
 
 import customtkinter
-from player_info import get_profile, get_name_and_tag
+from player_info import get_profile, get_name_and_tag, get_puuid
 import requests
 from PIL import Image
 import io
 from init import api_key
 
+#clear values before searching
+profile_name = 'Unknown'
+icon_id = '1'
+profile_level = '1'
+
+#pull profile image
+response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
+profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
+
 def player_name_input_button_event():
     global player_name
+    global profile_name
+    global icon_id
+    global profile_level
+    global response
+    global profile_img
     player_name = profile_name_input.get()
+
+    #fetching player info
+    puuid = get_puuid(gameName=player_name.split("#")[0], tagLine=player_name.split("#")[1], api_key=api_key) #fetches player id by name and tag with api key  
+    prof_list = get_profile(puuid = puuid, api_key = api_key) #fetches player data by id with api key, uuid will be customizable later   
+    icon_id = prof_list['profileIconId'] #gets profile icon id from array
+    profile_level = prof_list['summonerLevel'] #gets summoner level from array
+    #TODO TO JEST REDUNDANTNE MOŻEMY UŻYC player_name
+    profile_name = get_name_and_tag(puuid = prof_list["puuid"], api_key= api_key) #gets profile name and tag from id
+
+    #pull profile image
+    response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
+    profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
+
+    #updating elements
+    profile_name_label.configure(text=profile_name)
+    profile_level_label.configure(text=f"Level {profile_level}")
+    profile_img_frame.configure(image=customtkinter.CTkImage(profile_img, size=[48,48])) #loads profile image into a frame with 40x40 dimensions
+    profile_img_label.configure(image=profile_img_frame) #updates profile image in the label
 
 #main app window
 app = customtkinter.CTk() #app initialization
@@ -33,19 +65,6 @@ profile_name_input.pack(padx = 16)
 profile_name_input_button = customtkinter.CTkButton(profile_name_input_frame, width = 32, text= "find", command=player_name_input_button_event)
 profile_name_input_button.pack(padx = 16)
 
-
-#fetching player info
-prof_list = get_profile(puuid = temp_puuid, api_key = api_key) #fetches player data by id with api key, uuid will be customizable later   
-icon_id = prof_list['profileIconId'] #gets profile icon id from array
-profile_level = prof_list['summonerLevel'] #gets summoner level from array
-
-#fetching player name from uuid
-profile_name = get_name_and_tag(puuid = prof_list["puuid"], api_key= api_key) #gets profile name and tag from id
-
-#pull profile image
-response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
-profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
-
 #player profile image frame
 profile_img_frame = customtkinter.CTkImage(profile_img, size=[48,48]) #loads profile image into a frame with 40x40 dimensions
 
@@ -64,4 +83,7 @@ profile_name_label.pack(pady=(8, 0), padx = 16, anchor = "nw")
 #display user level
 profile_level_label = customtkinter.CTkLabel(player_profile_frame, text = ("Level", profile_level))
 profile_level_label.pack(pady=(0, 8), padx = 16, anchor = "nw")
+
+
+
 app.mainloop()
