@@ -1,5 +1,4 @@
 import requests
-import os
 from init import api_key
 
 # PUUID po GameName i TagLine (Name#TagLine)
