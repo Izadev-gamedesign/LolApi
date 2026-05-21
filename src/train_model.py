@@ -14,7 +14,7 @@ import pandas as pd
 import os
 
 def main():
-    players = ['Mave#0108'] 
+    players = ['Mave#0108','Anrteus#rdctd','Mandorix#2711','szolim#meow','16 γραμμες#11111'] 
     all_features = []
     
     for player in players:
