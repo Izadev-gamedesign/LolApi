@@ -23,6 +23,7 @@ def player_name_input_button_event():
     global profile_level
     global response
     global profile_img
+    global profile_img_frame
     player_name = profile_name_input.get()
 
     #fetching player info
@@ -40,8 +41,9 @@ def player_name_input_button_event():
     #updating elements
     profile_name_label.configure(text=profile_name)
     profile_level_label.configure(text=f"Level {profile_level}")
-    profile_img_frame.configure(image=customtkinter.CTkImage(profile_img, size=[48,48])) #loads profile image into a frame with 40x40 dimensions
-    profile_img_label.configure(image=profile_img_frame) #updates profile image in the label
+    profile_img_frame = customtkinter.CTkImage(profile_img, size=[48,48]) #create a new image object for the updated icon
+    profile_img_label.configure(image=profile_img_frame) #update profile image in the label
+    profile_img_label.image = profile_img_frame
 
 #main app window
 app = customtkinter.CTk() #app initialization
@@ -81,7 +83,7 @@ profile_name_label = customtkinter.CTkLabel(player_profile_frame, text = profile
 profile_name_label.pack(pady=(8, 0), padx = 16, anchor = "nw")
 
 #display user level
-profile_level_label = customtkinter.CTkLabel(player_profile_frame, text = ("Level", profile_level))
+profile_level_label = customtkinter.CTkLabel(player_profile_frame, text = f"Level {profile_level}")
 profile_level_label.pack(pady=(0, 8), padx = 16, anchor = "nw")
 
 
