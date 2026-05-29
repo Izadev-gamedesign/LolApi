@@ -2,10 +2,26 @@ temp_puuid = "9Gn9_wTep-mYM6EvfGcJMq4OHmmvaddWttbpdpubfRHXJZH7mL-gX-yusgtw3IIsZa
 
 import customtkinter
 from player_info import get_profile, get_name_and_tag, get_puuid
+from match_list import get_match_list
+from data_collection import fetch_match_details
+from feature_engineering import create_features
+from playstyle_classifier import predict_playstyle
 import requests
 from PIL import Image
 import io
+from pathlib import Path
+import pandas as pd
+import joblib
 from init import api_key
+
+# Load models from project root
+project_root = Path(__file__).resolve().parents[1]
+economy_model = joblib.load(project_root / 'models' / 'economy_efficiency_model.pkl')
+economy_scaler = joblib.load(project_root / 'models' / 'economy_efficiency_scaler.pkl')
+map_model = joblib.load(project_root / 'models' / 'map_presence_model.pkl')
+map_scaler = joblib.load(project_root / 'models' / 'map_presence_scaler.pkl')
+agg_model = joblib.load(project_root / 'models' / 'aggressiveness_model.pkl')
+agg_scaler = joblib.load(project_root / 'models' / 'aggressiveness_scaler.pkl')
 
 #clear values before searching
 profile_name = 'Unknown'
@@ -15,6 +31,165 @@ profile_level = '1'
 #pull profile image
 response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
 profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
+
+player_name_cache = {}
+
+
+def resolve_player_display_name(participant, searched_puuid, searched_display_name=None):
+    if participant.get('puuid') == searched_puuid and searched_display_name:
+        return searched_display_name
+
+    if participant.get('summonerName') and participant.get('tagLine'):
+        return f"{participant['summonerName']}#{participant['tagLine']}"
+
+    puuid = participant.get('puuid')
+    if not puuid:
+        return participant.get('summonerName') or 'Unknown'
+
+    if puuid in player_name_cache:
+        return player_name_cache[puuid]
+
+    try:
+        display_name = get_name_and_tag(puuid=puuid, api_key=api_key)
+    except Exception:
+        display_name = participant.get('summonerName') or 'Unknown'
+
+    player_name_cache[puuid] = display_name
+    return display_name
+
+
+def create_player_label(parent, participant, searched_puuid, searched_display_name=None):
+    kda = (participant.get('kills', 0) + participant.get('assists', 0)) / (participant.get('deaths', 0) + 1)
+    champion = participant.get('championName', '')
+    name = resolve_player_display_name(participant, searched_puuid, searched_display_name=searched_display_name)
+    text = f"{name} ({champion}) {participant.get('kills', 0)}/{participant.get('deaths', 0)}/{participant.get('assists', 0)} KDA {kda:.2f}"
+    font = customtkinter.CTkFont(size=12, weight='bold') if participant.get('puuid') == searched_puuid else customtkinter.CTkFont(size=12)
+    return customtkinter.CTkLabel(parent, text=text, anchor='w', justify='left', font=font, text_color='white')
+
+
+def is_ranked_match(match_data):
+    if not match_data or 'info' not in match_data:
+        return False
+
+    info = match_data['info']
+    queue_type = str(info.get('queueType', '')).upper()
+    queue_id = info.get('queueId')
+
+    if 'RANKED' in queue_type:
+        return True
+    return queue_id in {420, 440}
+
+
+def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
+    clear_match_list()
+    if not match_ids:
+        msg = customtkinter.CTkLabel(match_list_scroll, text='No recent matches found.', anchor='w')
+        msg.grid(row=0, column=0, padx=8, pady=8, sticky='ew')
+        return
+
+    match_rows = []
+    ranked_count = 0
+
+    for match_id in match_ids:
+        if ranked_count >= 10:
+            break
+
+        try:
+            match_data = fetch_match_details(match_id)
+        except Exception as e:
+            error_frame = customtkinter.CTkFrame(match_list_scroll, fg_color='transparent', border_width=1, border_color='#444')
+            error_frame.grid(row=ranked_count, column=0, padx=8, pady=8, sticky='ew')
+            error_label = customtkinter.CTkLabel(error_frame, text=f"Match failed to load: {match_id} — {e}", anchor='w', justify='left')
+            error_label.pack(padx=8, pady=8, fill='x')
+            continue
+
+        if not is_ranked_match(match_data):
+            continue
+
+        participants = match_data.get('info', {}).get('participants', [])
+        searched_player = next((p for p in participants if p.get('puuid') == searched_puuid), None)
+        match_result = 'Unknown'
+        if searched_player is not None:
+            match_result = 'Victory' if searched_player.get('win') else 'Defeat'
+            player_data = searched_player.copy()
+            player_data['match_id'] = match_id
+            player_data['gameDuration'] = match_data.get('info', {}).get('gameDuration', 0)
+            match_rows.append(player_data)
+
+        match_color = '#1b5e20' if match_result == 'Victory' else '#b71c1c'
+        match_frame = customtkinter.CTkFrame(match_list_scroll, fg_color=match_color, border_width=1, border_color='#444')
+        match_frame.grid(row=ranked_count, column=0, padx=8, pady=8, sticky='ew')
+        match_frame.grid_columnconfigure(0, weight=1)
+
+        result_text = f"Match {ranked_count + 1}: {match_id} — {match_result}"
+        result_label = customtkinter.CTkLabel(match_frame, text=result_text, font=customtkinter.CTkFont(size=14, weight='bold'), anchor='w', text_color='white')
+        result_label.grid(row=0, column=0, padx=8, pady=(8, 4), sticky='ew')
+
+        teams_frame = customtkinter.CTkFrame(match_frame, fg_color='transparent')
+        teams_frame.grid(row=1, column=0, padx=8, pady=4, sticky='ew')
+        teams_frame.grid_columnconfigure((0, 1), weight=1)
+
+        team_100 = [p for p in participants if p.get('teamId') == 100]
+        team_200 = [p for p in participants if p.get('teamId') == 200]
+
+        left_frame = customtkinter.CTkFrame(teams_frame, fg_color='transparent')
+        right_frame = customtkinter.CTkFrame(teams_frame, fg_color='transparent')
+        left_frame.grid(row=0, column=0, padx=(0, 8), sticky='nsew')
+        right_frame.grid(row=0, column=1, padx=(8, 0), sticky='nsew')
+
+        for participant in team_100:
+            create_player_label(left_frame, participant, searched_puuid, searched_display_name=searched_display_name).pack(anchor='w', pady=2)
+
+        for participant in team_200:
+            create_player_label(right_frame, participant, searched_puuid, searched_display_name=searched_display_name).pack(anchor='w', pady=2)
+
+        tags_frame = customtkinter.CTkFrame(match_frame, fg_color='transparent')
+        tags_frame.grid(row=2, column=0, padx=8, pady=(4, 8), sticky='ew')
+        tags_frame.grid_columnconfigure(0, weight=1)
+
+        tags_label = customtkinter.CTkLabel(tags_frame, text='Tags: loading...', anchor='w', justify='left', text_color='white')
+        tags_label.grid(row=0, column=0, sticky='ew')
+
+        match_frame.tags_label = tags_label
+        ranked_count += 1
+
+    if ranked_count == 0:
+        msg = customtkinter.CTkLabel(match_list_scroll, text='No ranked matches found in the most recent games.', anchor='w')
+        msg.grid(row=0, column=0, padx=8, pady=8, sticky='ew')
+
+    raw_player_data = pd.DataFrame(match_rows)
+
+    raw_player_data = pd.DataFrame(match_rows)
+    tags_by_match = {}
+    if not raw_player_data.empty:
+        features = create_features(raw_player_data)
+        predictions = predict_playstyle(
+            features,
+            economy_model,
+            economy_scaler,
+            map_model,
+            map_scaler,
+            agg_model,
+            agg_scaler,
+            confidence_threshold=0.3
+        )
+
+        if not predictions.empty:
+            for match_id, group in predictions.groupby('match_id'):
+                tags_by_match[match_id] = ', '.join(group['playstyle'].astype(str).unique())
+
+    for child in match_list_scroll.winfo_children():
+        if hasattr(child, 'tags_label'):
+            header_text = child.winfo_children()[0].cget('text')
+            match_id_value = header_text.split('—')[0].split(':', 1)[1].strip() if '—' in header_text else None
+            if match_id_value:
+                child.tags_label.configure(text=f"Tags: {tags_by_match.get(match_id_value, 'no tags available')}")
+
+
+def clear_match_list():
+    for widget in match_list_scroll.winfo_children():
+        widget.destroy()
+
 
 def player_name_input_button_event():
     global player_name
@@ -45,12 +220,24 @@ def player_name_input_button_event():
     profile_img_label.configure(image=profile_img_frame) #update profile image in the label
     profile_img_label.image = profile_img_frame
 
+    # build and display the recent ranked match list and playstyle tags
+    try:
+        recent_match_ids = get_match_list(count=50, nametag=player_name)
+        build_match_frames(recent_match_ids, puuid, searched_display_name=player_name)
+    except Exception as e:
+        clear_match_list()
+        error_label = customtkinter.CTkLabel(match_list_scroll, text=f'Failed to load recent matches: {e}', anchor='w', justify='left')
+        error_label.grid(row=0, column=0, padx=8, pady=8, sticky='ew')
+
 #main app window
 app = customtkinter.CTk() #app initialization
-app.minsize(600, 400) #app minimum size
+app.minsize(600, 600) #app minimum size
 app.resizable(width=True, height=True) #app dimensions
-app.grid_columnconfigure([0,12], weight=0) #gui columns
-app.grid_rowconfigure([0,5], weight=0) #gui rows
+app.grid_columnconfigure(0, weight=1) #gui columns
+app.grid_rowconfigure(0, weight=0) #profile row
+app.grid_rowconfigure(1, weight=0) #input row
+app.grid_rowconfigure(2, weight=1) #match list row
+
 
 #player profile info loading
 #puuid jest example, TODO: integracja puuid z profile search
@@ -66,6 +253,11 @@ profile_name_input.pack(padx = 16)
 #profile input find button
 profile_name_input_button = customtkinter.CTkButton(profile_name_input_frame, width = 32, text= "find", command=player_name_input_button_event)
 profile_name_input_button.pack(padx = 16)
+
+# match list scrollable frame
+match_list_scroll = customtkinter.CTkScrollableFrame(master=app, width=560, height=360)
+match_list_scroll.grid(row=2, column=0, padx=16, pady=(0,16), sticky='nsew')
+match_list_scroll.grid_columnconfigure(0, weight=1)
 
 #player profile image frame
 profile_img_frame = customtkinter.CTkImage(profile_img, size=[48,48]) #loads profile image into a frame with 40x40 dimensions
