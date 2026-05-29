@@ -98,31 +98,28 @@ def predict_playstyle(new_data, economy_model, economy_scaler, map_model, map_sc
     for category_name, model, scaler, features in categories:
         if model is None or scaler is None:
             continue
-            
-        # Filter available features
+
         available_features = [col for col in features if col in new_data.columns]
         if not available_features:
             continue
-            
-        # Scale and predict
+
+        # Scale and predict probabilities
         scaled_data = scaler.transform(new_data[available_features])
-        predictions = model.predict(scaled_data)
         probabilities = model.predict_proba(scaled_data)
-        
-        # Get all classes
+
         classes = model.classes_
-        
-        # Create results for this category
-        for idx, (match_id, pred) in enumerate(zip(match_ids, predictions)):
-            for class_idx, class_name in enumerate(classes):
-                confidence = probabilities[idx, class_idx]
-                if confidence >= confidence_threshold:
-                    results.append({
-                        'match_id': match_id,
-                        'category': category_name,
-                        'playstyle': class_name,
-                        'confidence': confidence
-                    })
+
+        for idx, match_id in enumerate(match_ids):
+            best_idx = int(probabilities[idx].argmax())
+            best_class = classes[best_idx]
+            best_confidence = float(probabilities[idx, best_idx])
+            if best_confidence >= confidence_threshold:
+                results.append({
+                    'match_id': match_id,
+                    'category': category_name,
+                    'playstyle': best_class,
+                    'confidence': best_confidence
+                })
     
     results_df = pd.DataFrame(results)
     
