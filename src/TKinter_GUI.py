@@ -72,7 +72,7 @@ def create_player_label(parent, participant, searched_puuid, searched_display_na
     name = resolve_player_display_name(participant, searched_puuid, searched_display_name=searched_display_name)
     text = f"{name} ({champion}) {participant.get('kills', 0)}/{participant.get('deaths', 0)}/{participant.get('assists', 0)} KDA {kda:.2f}"
     font = customtkinter.CTkFont(size=12, weight='bold') if participant.get('puuid') == searched_puuid else customtkinter.CTkFont(size=12)
-    return customtkinter.CTkLabel(parent, text=text, anchor='w', justify='left', font=font, text_color='white')
+    return customtkinter.CTkLabel(parent, text=text, anchor='w', justify='left', font=font, text_color=offwhite)
 
 #function to check if match is ranked
 def is_ranked_match(match_data):
@@ -145,7 +145,7 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
 
         #displays details like match id and index from newest to oldest
         technical_details_text = f"Match {ranked_count + 1}: {match_id}"
-        technical_details_label = customtkinter.CTkLabel(match_frame, text= technical_details_text, font=customtkinter.CTkFont(size=16), anchor='w', text_color='#ECEBE4')
+        technical_details_label = customtkinter.CTkLabel(match_frame, text= technical_details_text, font=customtkinter.CTkFont(size=16), anchor='w', text_color=offwhite)
         technical_details_label.grid(row=0, column=1, padx=16, pady=(8, 4), sticky='ew')
 
         #frame with player data for match
@@ -155,10 +155,10 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
         
         #getting champion name played in match
         match_champion_name = searched_player.get('championName', '')
-
+        match_champion_level = searched_player.get('champLevel', '')
 
         #getting kda from match
-        match_own_kda_ratio = round((searched_player.get('kills', 0) + searched_player.get('assists', 0)) / (searched_player.get('deaths', 0) + 1), 2)
+        #match_own_kda_ratio = round((searched_player.get('kills', 0) + searched_player.get('assists', 0)) / (searched_player.get('deaths', 0) + 1), 2)
         match_own_kda = f'{searched_player.get('kills', 0)}/{searched_player.get('deaths', 0)}/{searched_player.get('assists', 0)}'
 
 
@@ -169,16 +169,21 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
         match_champion_icon = customtkinter.CTkImage(match_champion_img, size=[40, 40])
 
         #picked champion icon
-        match_champion_icon_label = customtkinter.CTkLabel(searched_player_performance_frame, image = match_champion_icon, text = "", corner_radius = 32) #loads actual image into the frame
-        match_champion_icon_label.grid(row=0, column=0, padx = (0,16), sticky="nw") #image alignment inside frame
+        match_champion_icon_label = customtkinter.CTkLabel(searched_player_performance_frame, image = match_champion_icon, text = "") #loads actual image into the frame
+        match_champion_icon_label.grid(row=0, column=0, sticky="ew") #image alignment inside frame
 
-
+        #picked champion level
+        match_champion_level_label = customtkinter.CTkLabel(searched_player_performance_frame, text=match_champion_level, fg_color=darkframe, text_color=offwhite, font=customtkinter.CTkFont(size=12))
+        match_champion_level_label.grid(row=0, column=0, sticky='sew')
+        match_champion_level_label.place(x=24, y=16)
+        
         #picked champion name
-        match_champion_name_label = customtkinter.CTkLabel(searched_player_performance_frame, text = match_champion_name, font=customtkinter.CTkFont(size=24, weight='bold'))
-        match_champion_name_label.grid(row = 0, column = 1)
+        match_champion_name_label = customtkinter.CTkLabel(searched_player_performance_frame, text = match_champion_name, font=customtkinter.CTkFont(size=24, weight='bold'), text_color=offwhite, padx=16)
+        match_champion_name_label.grid(row = 0, column = 1, sticky='ew')
 
-        match_own_kda_label = customtkinter.CTkLabel(searched_player_performance_frame, text = f'{match_own_kda} KDA {match_own_kda_ratio}', font=customtkinter.CTkFont(size=24), anchor='e', )
-        match_own_kda_label.grid(row = 0, column = 2, sticky="e", columnspan = 2)
+        #players own kda per match
+        match_own_kda_label = customtkinter.CTkLabel(searched_player_performance_frame, text = match_own_kda, font=customtkinter.CTkFont(size=24), anchor='w', text_color=offwhite)
+        match_own_kda_label.grid(row = 0, column = 2, sticky="ew")
 
         #TODO move this section into match details somehow
         teams_frame = customtkinter.CTkFrame(match_frame, fg_color='transparent')
