@@ -30,7 +30,9 @@ agg_model = joblib.load(project_root / 'models' / 'aggressiveness_model.pkl')
 agg_scaler = joblib.load(project_root / 'models' / 'aggressiveness_scaler.pkl')
 
 #clear values before searching
-profile_name = 'Unknown'
+username_untagged = 'Unknown'
+tag_separator = '#'
+user_tag = '----'
 icon_id = '1'
 profile_level = '1'
 
@@ -167,16 +169,16 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
         match_champion_icon = customtkinter.CTkImage(match_champion_img, size=[40, 40])
 
         #picked champion icon
-        match_champion_icon_label = customtkinter.CTkLabel(searched_player_performance_frame, image = match_champion_icon, text = "") #loads actual image into the frame
-        match_champion_icon_label.grid(row=0, column=0, padx = 16, sticky="nw") #image alignment inside frame
+        match_champion_icon_label = customtkinter.CTkLabel(searched_player_performance_frame, image = match_champion_icon, text = "", corner_radius = 32) #loads actual image into the frame
+        match_champion_icon_label.grid(row=0, column=0, padx = (0,16), sticky="nw") #image alignment inside frame
 
 
         #picked champion name
         match_champion_name_label = customtkinter.CTkLabel(searched_player_performance_frame, text = match_champion_name, font=customtkinter.CTkFont(size=24, weight='bold'))
         match_champion_name_label.grid(row = 0, column = 1)
 
-        match_own_kda_label = customtkinter.CTkLabel(searched_player_performance_frame, text = f'{match_own_kda} KDA {match_own_kda_ratio}', font=customtkinter.CTkFont(size=24))
-        match_own_kda_label.grid(row = 0, column = 3, sticky="e")
+        match_own_kda_label = customtkinter.CTkLabel(searched_player_performance_frame, text = f'{match_own_kda} KDA {match_own_kda_ratio}', font=customtkinter.CTkFont(size=24), anchor='e', )
+        match_own_kda_label.grid(row = 0, column = 2, sticky="e", columnspan = 2)
 
         #TODO move this section into match details somehow
         teams_frame = customtkinter.CTkFrame(match_frame, fg_color='transparent')
@@ -256,6 +258,9 @@ def player_name_input_button_event():
     global response
     global profile_img
     global profile_img_frame
+    global username_untagged
+    global tag_separator
+    global user_tag
     player_name = profile_name_input.get() #gets player name from input window
 
     #fetching player info
@@ -269,14 +274,17 @@ def player_name_input_button_event():
     #pull profile image
     response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
     profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
-
+    username_untagged, tag_separator, user_tag = profile_name.partition("#")
+    
     #updating elements
-    profile_name_label.configure(text=profile_name)
+    profile_name_label.configure(text=username_untagged)
+    profile_tag_label.configure(text=f'{tag_separator}{user_tag}')
     profile_level_label.configure(text=f"Level {profile_level}")
-    profile_img_frame = customtkinter.CTkImage(profile_img, size=[48,48]) #create a new image object for the updated icon
+    profile_img_frame = customtkinter.CTkImage(profile_img, size=[64,64]) #create a new image object for the updated icon
     profile_img_label.configure(image=profile_img_frame) #update profile image in the label
     profile_img_label.image = profile_img_frame
-
+    
+    
     # build and display the recent ranked match list and playstyle tags
     try:
         recent_match_ids = get_match_list(count=50, nametag=player_name)
@@ -322,7 +330,7 @@ match_list_scroll.grid(row=2, column=0, padx=(70, 16), pady=(0,16), sticky='nsew
 match_list_scroll.grid_columnconfigure(0, weight=1)
 
 #player profile image frame
-profile_img_frame = customtkinter.CTkImage(profile_img, size=[48,48]) #loads profile image into a frame with 40x40 dimensions
+profile_img_frame = customtkinter.CTkImage(profile_img, size=[64,64]) #loads profile image into a frame with 40x40 dimensions
 
 #player profile frame
 player_profile_frame = customtkinter.CTkFrame(master=app, border_width=1, border_color=offwhite, fg_color=darkframe) #profile frame to display player info
@@ -330,22 +338,20 @@ player_profile_frame.grid(row=0, padx = (86, 36), pady=16, column = 0, sticky="n
 
 #display profile image
 profile_img_label = customtkinter.CTkLabel(player_profile_frame, image = profile_img_frame, text = "") #loads actual image into the frame
-profile_img_label.grid(column = 0, row = 0, padx = 16, pady = (16, 0), sticky="nw") #image alignment inside frame
+profile_img_label.grid(column = 0, row = 0, padx = 16, pady = (16, 0), sticky="nsw", rowspan = 2) #image alignment inside frame
 
 #TODO display user name and tag SEPARATELY
 
-#TODO split text into name and tag part
-username, separator, tag = profile_name.partition("#")
-print(username)
-print(tag)
-
 #display player name
-profile_name_label = customtkinter.CTkLabel(player_profile_frame, text = profile_name, font=customtkinter.CTkFont(size=32, weight='bold'), anchor='w', text_color=offwhite)
-profile_name_label.grid(column = 1, row = 0, pady=(16, 0), padx = (0,16), sticky='nw')
+profile_name_label = customtkinter.CTkLabel(player_profile_frame, text = username_untagged, font=customtkinter.CTkFont(size=32, weight='bold'), anchor='w', text_color=offwhite)
+profile_name_label.grid(column = 1, row = 0, pady=(16, 0), padx = (0,8), sticky='w')
+
+profile_tag_label = customtkinter.CTkLabel(player_profile_frame, text = f'{tag_separator}{user_tag}', font=customtkinter.CTkFont(size=24), anchor='w', text_color=offwhite)
+profile_tag_label.grid(column = 2, row = 0, pady=(20,0), padx = (0,16), sticky='w')
 
 #display user level
 profile_level_label = customtkinter.CTkLabel(player_profile_frame, text = f"Level {profile_level}", font=customtkinter.CTkFont(size=14), anchor='w', text_color=offwhite)
-profile_level_label.grid(column = 0, row= 1, pady=8, padx = 16, sticky = "nw")
+profile_level_label.grid(column = 1, row= 1, pady=(0,8), padx = (0,16), sticky = "w")
 
 
 
