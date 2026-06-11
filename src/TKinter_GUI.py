@@ -161,6 +161,25 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
         #match_own_kda_ratio = round((searched_player.get('kills', 0) + searched_player.get('assists', 0)) / (searched_player.get('deaths', 0) + 1), 2)
         match_own_kda = f'{searched_player.get('kills', 0)}/{searched_player.get('deaths', 0)}/{searched_player.get('assists', 0)}'
 
+        #pulling item img files
+        item = []
+        item_img = []
+        item_icon = []
+        item_icon_label = []
+        for i in range(0, 6, 1):
+            item[i] = searched_player.get(f'item{i}', '')
+            response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/16.12.1/img/item/{item[i]}.png')
+            item_img[i] = Image.open(io.BytesIO(response.content))
+
+            item_icon[i] = customtkinter.CTkImage(item_img[i], size=[24, 24])
+
+            #constructing item img icons
+            item_icon_label[i] = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon[i], text = "")
+
+            #putting images on grid
+            item_icon_label[i].grid(row=1, column=i, sticky="ew")
+
+
 
         #pulling picked champion icon
         response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/16.11.1/img/champion/{match_champion_name}.png') #fetches icon from league website using icon id
