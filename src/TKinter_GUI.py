@@ -103,7 +103,7 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
 
     #loop to load matches
     for match_id in match_ids:
-        if ranked_count >= 10: #does not load more than 10 matches at a time
+        if ranked_count >= 1: #does not load more than 10 matches at a time
             break
 
         try:
@@ -177,43 +177,51 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
         item_icon_label_1 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_1, text = "")
         item_icon_label_1.grid(row=1, column=1, sticky="ew")
 
-#        item_2 = searched_player.get('item2')
-#        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_2}.png')
-#        item_img_2 = Image.open(io.BytesIO(response.content))
-#        item_icon_2 = customtkinter.CTkImage(item_img_2, size=[24, 24])
-#        item_icon_label_2 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_2, text = "")
-#        item_icon_label_2.grid(row=1, column=2, sticky="ew")
+        item_2 = searched_player.get('item2')
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_2}.png')
+        item_img_2 = Image.open(io.BytesIO(response.content))
+        item_icon_2 = customtkinter.CTkImage(item_img_2, size=[24, 24])
+        item_icon_label_2 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_2, text = "")
+        item_icon_label_2.grid(row=1, column=2, sticky="ew")
 
         item_3 = searched_player.get('item3')
-#        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_3}.png')
-#        item_img_3 = Image.open(io.BytesIO(response.content))
-#        item_icon_label_3.grid(row=1, column=3, sticky="ew")
-#        item_icon_3 = customtkinter.CTkImage(item_img_3, size=[24, 24])
-#        item_icon_label_3 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_3, text = "")
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_3}.png')
+        item_img_3 = Image.open(io.BytesIO(response.content))
+        item_icon_3 = customtkinter.CTkImage(item_img_3, size=[24, 24])
+        item_icon_label_3 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_3, text = "")
+        item_icon_label_3.grid(row=1, column=3, sticky="ew")
 
-        item_3_label = customtkinter.CTkLabel(searched_player_performance_frame, text = item_3)
-        item_3_label.grid(row=1, column = 3, sticky = "ew")
-#
-#        item_4 = searched_player.get('item4')
-#        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_4}.png')
-#        item_img_4 = Image.open(io.BytesIO(response.content))
-#        item_icon_4 = customtkinter.CTkImage(item_img_4, size=[24, 24])
-#        item_icon_label_4 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_4, text = "")
-#        item_icon_label_4.grid(row=1, column=4, sticky="ew")
-#
-#        item_5 = searched_player.get('item5')
-#        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_5}.png')
-#        item_img_5 = Image.open(io.BytesIO(response.content))
-#        item_icon_5 = customtkinter.CTkImage(item_img_5, size=[24, 24])
-#        item_icon_label_5 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_5, text = "")
-#        item_icon_label_5.grid(row=1, column=5, sticky="ew")
-#
-#        item_6 = searched_player.get('item6')
-#        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_6}.png')
-#        item_img_6 = Image.open(io.BytesIO(response.content))
-#        item_icon_6 = customtkinter.CTkImage(item_img_6, size=[24, 24])
-#        item_icon_label_6 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_6, text = "")
-#        item_icon_label_6.grid(row=1, column=6, sticky="ew")
+        #item_3_label = customtkinter.CTkLabel(searched_player_performance_frame, text = item_3)
+        #item_3_label.grid(row=1, column = 3, sticky = "ew")
+
+        item_4 = searched_player.get('item4')
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_4}.png')
+        item_img_4 = Image.open(io.BytesIO(response.content))
+        item_icon_4 = customtkinter.CTkImage(item_img_4, size=[24, 24])
+        item_icon_label_4 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_4, text = "")
+        item_icon_label_4.grid(row=1, column=4, sticky="ew")
+
+        item_5 = searched_player.get('item5')
+        if item_5 == "0":
+            item_icon_label_5 = customtkinter.CTkLabel(searched_player_performance_frame, text = "0", width=24, height=24)
+            item_icon_label_5.grid(row=1, column=5, sticky="ew")
+        else:
+            response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_5}.png')
+            item_img_5 = Image.open(io.BytesIO(response.content))
+            item_icon_5 = customtkinter.CTkImage(item_img_5, size=[24, 24])
+            item_icon_label_5 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_5, text = "")
+            item_icon_label_5.grid(row=1, column=5, sticky="ew")
+
+        item_6 = searched_player.get('item6')
+        if item_6 == "0":
+            item_icon_label_6 = customtkinter.CTkLabel(searched_player_performance_frame, text = "0", width=24, height=24)
+            item_icon_label_6.grid(row=1, column=6, sticky="ew")
+        else:
+            response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_6}.png')
+            item_img_6 = Image.open(io.BytesIO(response.content))
+            item_icon_6 = customtkinter.CTkImage(item_img_6, size=[24, 24])
+            item_icon_label_6 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_6, text = "")
+            item_icon_label_6.grid(row=1, column=6, sticky="ew")
 
 
 
