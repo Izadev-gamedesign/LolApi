@@ -1,4 +1,4 @@
-temp_puuid = "9Gn9_wTep-mYM6EvfGcJMq4OHmmvaddWttbpdpubfRHXJZH7mL-gX-yusgtw3IIsZacDCMwqYjCkQg"
+#temp_puuid = "9Gn9_wTep-mYM6EvfGcJMq4OHmmvaddWttbpdpubfRHXJZH7mL-gX-yusgtw3IIsZacDCMwqYjCkQg"
 
 import customtkinter
 from player_info import get_profile, get_name_and_tag, get_puuid
@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 import joblib
 from init import api_key
+from init import live_patch
 
 #gui colors
 offwhite = '#ECEBE4'
@@ -37,7 +38,7 @@ icon_id = '1'
 profile_level = '1'
 
 #pull profile image
-response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
+response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/{live_patch}/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
 profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
 
 player_name_cache = {}
@@ -161,28 +162,59 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
         #match_own_kda_ratio = round((searched_player.get('kills', 0) + searched_player.get('assists', 0)) / (searched_player.get('deaths', 0) + 1), 2)
         match_own_kda = f'{searched_player.get('kills', 0)}/{searched_player.get('deaths', 0)}/{searched_player.get('assists', 0)}'
 
-        #pulling item img files
-        item = []
-        item_img = []
-        item_icon = []
-        item_icon_label = []
-        for i in range(0, 6, 1):
-            item[i] = searched_player.get(f'item{i}', '')
-            response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/16.12.1/img/item/{item[i]}.png')
-            item_img[i] = Image.open(io.BytesIO(response.content))
 
-            item_icon[i] = customtkinter.CTkImage(item_img[i], size=[24, 24])
+        item_0 = searched_player.get('item0')
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_0}.png')
+        item_img_0 = Image.open(io.BytesIO(response.content))
+        item_icon_0 = customtkinter.CTkImage(item_img_0, size=[24, 24])
+        item_icon_label_0 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_0, text = "")
+        item_icon_label_0.grid(row=1, column=0, sticky="ew")
 
-            #constructing item img icons
-            item_icon_label[i] = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon[i], text = "")
+        item_1 = searched_player.get('item_1')
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_1}.png')
+        item_img_1 = Image.open(io.BytesIO(response.content))
+        item_icon_1 = customtkinter.CTkImage(item_img_1, size=[24, 24])
+        item_icon_label_1 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_1, text = "")
+        item_icon_label_1.grid(row=1, column=1, sticky="ew")
 
-            #putting images on grid
-            item_icon_label[i].grid(row=1, column=i, sticky="ew")
+        item_2 = searched_player.get('item_2')
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_2}.png')
+        item_img_2 = Image.open(io.BytesIO(response.content))
+        item_icon_2 = customtkinter.CTkImage(item_img_2, size=[24, 24])
+        item_icon_label_2 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_2, text = "")
+        item_icon_label_2.grid(row=1, column=2, sticky="ew")
 
+        item_3 = searched_player.get('item_3')
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_3}.png')
+        item_img_3 = Image.open(io.BytesIO(response.content))
+        item_icon_3 = customtkinter.CTkImage(item_img_3, size=[24, 24])
+        item_icon_label_3 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_3, text = "")
+        item_icon_label_3.grid(row=1, column=3, sticky="ew")
+
+        item_4 = searched_player.get('item_4')
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_4}.png')
+        item_img_4 = Image.open(io.BytesIO(response.content))
+        item_icon_4 = customtkinter.CTkImage(item_img_4, size=[24, 24])
+        item_icon_label_4 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_4, text = "")
+        item_icon_label_4.grid(row=1, column=4, sticky="ew")
+
+        item_5 = searched_player.get('item_5')
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_5}.png')
+        item_img_5 = Image.open(io.BytesIO(response.content))
+        item_icon_5 = customtkinter.CTkImage(item_img_5, size=[24, 24])
+        item_icon_label_5 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_5, text = "")
+        item_icon_label_5.grid(row=1, column=5, sticky="ew")
+
+        item_6 = searched_player.get('item_6')
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item_6}.png')
+        item_img_6 = Image.open(io.BytesIO(response.content))
+        item_icon_6 = customtkinter.CTkImage(item_img_6, size=[24, 24])
+        item_icon_label_6 = customtkinter.CTkLabel(searched_player_performance_frame, image = item_icon_6, text = "")
+        item_icon_label_6.grid(row=1, column=6, sticky="ew")
 
 
         #pulling picked champion icon
-        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/16.11.1/img/champion/{match_champion_name}.png') #fetches icon from league website using icon id
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/champion/{match_champion_name}.png') #fetches icon from league website using icon id
         match_champion_img = Image.open(io.BytesIO(response.content))
 
         match_champion_icon = customtkinter.CTkImage(match_champion_img, size=[40, 40])
@@ -300,7 +332,7 @@ def player_name_input_button_event():
     profile_name = get_name_and_tag(puuid = prof_list["puuid"], api_key= api_key) #gets profile name and tag from id
 
     #pull profile image
-    response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
+    response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/{live_patch}/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
     profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
     username_untagged, tag_separator, user_tag = profile_name.partition("#")
     
