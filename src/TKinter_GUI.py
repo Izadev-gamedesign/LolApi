@@ -13,6 +13,9 @@ from pathlib import Path
 import pandas as pd
 import joblib
 from init import api_key
+from init import live_patch
+
+
 
 #gui colors
 offwhite = '#ECEBE4'
@@ -37,7 +40,7 @@ icon_id = '1'
 profile_level = '1'
 
 #pull profile image
-response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
+response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/{live_patch}/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
 profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
 
 player_name_cache = {}
@@ -168,7 +171,7 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
         item_icon_label = []
         for i in range(0, 6, 1):
             item[i] = searched_player.get(f'item{i}', '')
-            response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/16.12.1/img/item/{item[i]}.png')
+            response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/item/{item[i]}.png')
             item_img[i] = Image.open(io.BytesIO(response.content))
 
             item_icon[i] = customtkinter.CTkImage(item_img[i], size=[24, 24])
@@ -182,7 +185,7 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
 
 
         #pulling picked champion icon
-        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/16.11.1/img/champion/{match_champion_name}.png') #fetches icon from league website using icon id
+        response = requests.get(f'https://ddragon.leagueoflegends.com/cdn/{live_patch}/img/champion/{match_champion_name}.png') #fetches icon from league website using icon id
         match_champion_img = Image.open(io.BytesIO(response.content))
 
         match_champion_icon = customtkinter.CTkImage(match_champion_img, size=[40, 40])
@@ -300,7 +303,7 @@ def player_name_input_button_event():
     profile_name = get_name_and_tag(puuid = prof_list["puuid"], api_key= api_key) #gets profile name and tag from id
 
     #pull profile image
-    response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/10.18.1/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
+    response = requests.get(f'http://ddragon.leagueoflegends.com/cdn/{live_patch}/img/profileicon/{icon_id}.png') #fetches icon from league website using icon id
     profile_img = Image.open(io.BytesIO(response.content)) #opens fetched image 
     username_untagged, tag_separator, user_tag = profile_name.partition("#")
     
