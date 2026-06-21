@@ -299,6 +299,7 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
         tags_label = customtkinter.CTkLabel(tags_frame, text='Tags: loading...', anchor='w', justify='left', text_color='white')
         tags_label.grid(row=0, column=0, sticky='ew')
 
+        match_frame.match_id = match_id
         match_frame.tags_label = tags_label
         ranked_count += 1
 
@@ -306,37 +307,31 @@ def build_match_frames(match_ids, searched_puuid, searched_display_name=None):
             msg = customtkinter.CTkLabel(match_list_scroll, text='No ranked matches found in the most recent games.', anchor='w')
             msg.grid(row=0, column=0, padx=8, pady=8, sticky='ew')
 
-        #builds tags for searched player in each match
-        raw_player_data = pd.DataFrame(match_rows)
+    #builds tags for searched player in each match
+    raw_player_data = pd.DataFrame(match_rows)
+    tags_by_match = {}
+    if not raw_player_data.empty:
+        features = create_features(raw_player_data)
+        predictions = predict_playstyle(
+            features,
+            economy_model,
+            economy_scaler,
+            map_model,
+            map_scaler,
+            agg_model,
+            agg_scaler,
+            confidence_threshold=0.3
+        )
 
-        raw_player_data = pd.DataFrame(match_rows)
-        tags_by_match = {}
-        if not raw_player_data.empty:
-            features = create_features(raw_player_data)
-            predictions = predict_playstyle(
-                features,
-                economy_model,
-                economy_scaler,
-                map_model,
-                map_scaler,
-                agg_model,
-                agg_scaler,
-                confidence_threshold=0.3
+        if not predictions.empty:
+            for prediction_match_id, group in predictions.groupby('match_id'):
+                tags_by_match[prediction_match_id] = ', '.join(group['playstyle'].astype(str).unique())
+
+    for child in match_list_scroll.winfo_children():
+        if hasattr(child, 'match_id') and hasattr(child, 'tags_label'):
+            child.tags_label.configure(
+                text=f"Tags: {tags_by_match.get(child.match_id, 'no tags available')}"
             )
-
-            if not predictions.empty:
-                for match_id, group in predictions.groupby('match_id'):
-                    tags_by_match[match_id] = ', '.join(group['playstyle'].astype(str).unique())
-
-        for child in match_list_scroll.winfo_children():
-            if hasattr(child, 'tags_label'):
-                header_text = child.winfo_children()[0].cget('text')
-                #match_id_value = header_text.split('—')[0].split(':', 1)[1].strip() if '—' in header_text else None
-                #print(match_id_value)
-                if match_id:
-                    child.tags_label.configure(text=f"Tags: {tags_by_match.get(match_id, 'no tags available')}")
-                else:
-                    print("debug test")
 
 
 #function to clear match list for given player - allows to reload the match list
