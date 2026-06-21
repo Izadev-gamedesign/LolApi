@@ -34,3 +34,7 @@ def veterancy(nametag=None):
         return "true"
     else:
         return "false"
+
+winrate("Izaaa4#EUNE")
+rank("Izaaa4#EUNE")
+veterancy("Izaaa4#EUNE")
